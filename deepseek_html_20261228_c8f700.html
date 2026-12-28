@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET Daily Planner & Full Syllabus Tracker</title>
+  <style>
+    :root {
+      --bg-dark: #0b0720;
+      --card-top: rgba(39, 30, 86, 0.88);
+      --card-bot: rgba(25, 19, 62, 0.94);
+      --inner-top: rgba(48, 38, 98, 0.72);
+      --inner-bot: rgba(33, 26, 74, 0.84);
+      --border: rgba(128, 108, 214, 0.26);
+      --lime: #c8f846;
+      --purple: #7c4dff;
+      --amber: #f5a623;
+      --text-main: #ffffff;
+      --text-soft: #b9b0e6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #211654 0%, #0d0824 55%, #070416 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 110px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+
+    /* Cloud Sync Bar */
+    .sync-bar {
+      background: rgba(25, 19, 60, 0.9);
+      border: 1px solid rgba(126, 107, 204, 0.32);
+      border-radius: 16px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+    }
+    .sync-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #d7cffb;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+      flex-shrink: 0;
+    }
+    .sync-dot.offline {
+      background: #ffb84d;
+      box-shadow: 0 0 8px #ffb84d;
+    }
+    .sync-actions {
+      display: flex;
+      gap: 5px;
+    }
+    .mini-btn {
+      background: rgba(45, 35, 95, 0.85);
+      border: 1px solid rgba(138, 118, 224, 0.35);
+      color: #d7cffb;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      border-color: var(--lime);
+      color: #fff;
+    }
+    .sync-panel {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(126, 107, 204, 0.2);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .sync-panel input {
+      flex: 1;
+      background: #140f33;
+      border: 1px solid rgba(126, 107, 204, 0.35);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: #fff;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    /* Header milestone */
+    .milestone-header {
+      text-align: center;
+      font-size: 14.5px;
+      color: #cfc8f0;
+      padding: 2px 0 12px;
+      border-bottom: 1px solid rgba(114, 95, 198, 0.22);
+      margin-bottom: 13px;
+      font-weight: 500;
+    }
+    .milestone-header span {
+      color: var(--lime);
+      font-weight: 800;
+    }
+
+    /* Cards */
+    .glass-card {
+      background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 12px 34px rgba(4, 2, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+    .inner-card {
+      background: linear-gradient(180deg, var(--inner-top) 0%, var(--inner-bot) 100%);
+      border: 1px solid rgba(126, 107, 204, 0.24);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Prep Score Hero */
+    .prep-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .ring-center {
+      position: absolute;
+      text-align: center;
+    }
+    .ring-center .big {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .ring-center .small {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+    .prep-info { flex: 1; }
+    .prep-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 9px;
+    }
+    .gain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(38, 33, 74, 0.9);
+      border: 1px solid rgba(156, 186, 73, 0.55);
+      border-radius: 15px;
+      padding: 8px 13px;
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* Countdown */
+    .section-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 9px;
+    }
+    .section-label {
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: #cfc8f0;
+      text-transform: uppercase;
+    }
+    .section-sub {
+      color: #a79ed6;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .count-box {
+      padding: 12px 4px;
+      text-align: center;
+      border-radius: 15px;
+    }
+    .count-box .num {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .count-box .unit {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--text-soft);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Performance */
+    .perf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 17px;
+    }
+    .perf-card {
+      padding: 14px;
+      border-radius: 16px;
+    }
+    .perf-card .lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: #b9b0e6;
+      text-transform: uppercase;
+    }
+    .perf-card .val {
+      font-size: 23px;
+      font-weight: 800;
+      margin-top: 8px;
+      line-height: 1;
+    }
+    .val-amber { color: var(--amber); }
+    .val-muted { font-size: 14.5px; color: var(--text-soft); font-weight: 500; }
+
+    /* Primary Button */
+    .purple-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a07cff 0%, #7847ff 52%, #6838f5 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(118, 70, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .purple-btn:active { transform: scale(0.98); }
+
+    /* This Week */
+    .week-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 13px;
+    }
+    .week-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .week-date {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 13px;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      border: 1px solid rgba(132, 112, 214, 0.22);
+      background: rgba(41, 33, 85, 0.78);
+      color: #cfc8f0;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      background: linear-gradient(180deg, #dcff6b 0%, #bdf23c 100%);
+      color: #14102b;
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(192, 242, 60, 0.32);
+    }
+    .week-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .w-stat {
+      padding: 10px 4px;
+      text-align: center;
+      border-radius: 15px;
+    }
+    .w-stat .n { font-size: 18px; font-weight: 800; line-height: 1.1; }
+    .w-stat .t { font-size: 10px; color: var(--text-soft); margin-top: 4px; }
+
+    .progress-wrap { margin-bottom: 14px; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #cfc8f0;
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      height: 7px;
+      background: #2a2258;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #9b7bff, #c8f846);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .chapters-box {
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+    .chapters-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(126, 107, 204, 0.18);
+      gap: 8px;
+    }
+    .edit-week-btn {
+      background: rgba(200, 248, 70, 0.16);
+      border: 1px solid rgba(200, 248, 70, 0.55);
+      color: var(--lime);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .edit-week-btn:active { transform: scale(0.97); }
+
+    .week-ch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(126, 107, 204, 0.14);
+      gap: 8px;
+    }
+    .week-ch-item:last-child { border-bottom: none; }
+    .week-ch-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .subject-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .week-ch-name { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+    .week-ch-sub { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+    .week-ch-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .week-ch-status { font-size: 11.5px; font-weight: 700; color: #d7cffb; white-space: nowrap; }
+    .week-remove-btn {
+      background: rgba(255, 110, 140, 0.14);
+      border: 1px solid rgba(255, 110, 140, 0.35);
+      color: #ff9ab1;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Full Syllabus */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .sub-tab {
+      background: linear-gradient(180deg, var(--inner-top), var(--inner-bot));
+      border: 1px solid rgba(126, 107, 204, 0.25);
+      border-radius: 14px;
+      padding: 10px 11px;
+      text-align: left;
+      cursor: pointer;
+      color: #fff;
+    }
+    .sub-tab.active {
+      border-color: var(--lime);
+      background: linear-gradient(135deg, #3c2e7c, #251c57);
+    }
+    .sub-tab .s-name {
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sub-tab .s-count {
+      font-size: 10.5px;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .search-input, .select-input, .text-input {
+      width: 100%;
+      background: #19133a;
+      border: 1px solid rgba(126, 107, 204, 0.32);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+      font-family: inherit;
+    }
+    .search-input:focus, .select-input:focus, .text-input:focus {
+      border-color: var(--lime);
+    }
+
+    .chapter-card {
+      padding: 14px;
+      border-radius: 18px;
+      margin-bottom: 11px;
+    }
+    .chapter-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .chapter-title { font-size: 14px; font-weight: 800; line-height: 1.3; }
+    .chapter-meta { font-size: 11px; color: var(--text-soft); margin-top: 3px; }
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .chk-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #1b153f;
+      border: 1px solid rgba(126, 107, 204, 0.24);
+      border-radius: 11px;
+      padding: 8px 9px;
+      color: #d7cffb;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .chk-btn.checked {
+      background: rgba(200, 248, 70, 0.16);
+      border-color: var(--lime);
+      color: #fff;
+    }
+    .chk-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(185, 176, 230, 0.55);
+      background: #120d2c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .chk-btn.checked .chk-box {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #120d2b;
+    }
+    .tag-btn {
+      background: #211a49;
+      border: 1px solid rgba(126, 107, 204, 0.25);
+      color: #cfc8f0;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tag-btn.active-lime {
+      background: rgba(200, 248, 70, 0.18);
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+    .tag-btn.active-amber {
+      background: rgba(245, 166, 35, 0.22);
+      border-color: var(--amber);
+      color: #ffd07a;
+    }
+
+    /* Todo List */
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      margin-bottom: 9px;
+    }
+    .todo-item.done { opacity: 0.65; }
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .todo-title { font-size: 13.5px; font-weight: 800; }
+    .todo-item.done .todo-title { text-decoration: line-through; }
+    .todo-meta { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+    /* Week Chapter Picker Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 3, 20, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #281f5c 0%, #18123d 100%);
+      border: 1px solid rgba(140, 120, 230, 0.38);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .modal-head {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid rgba(126, 107, 204, 0.22);
+    }
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-foot {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(126, 107, 204, 0.22);
+      display: flex;
+      gap: 8px;
+    }
+    .picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(38, 30, 82, 0.78);
+      border: 1px solid rgba(126, 107, 204, 0.22);
+    }
+    .picker-row.selected {
+      border-color: var(--lime);
+      background: rgba(200, 248, 70, 0.12);
+    }
+    .picker-toggle {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid rgba(138, 118, 224, 0.4);
+      background: #201848;
+      color: #d7cffb;
+      white-space: nowrap;
+    }
+    .picker-row.selected .picker-toggle {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #14102b;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      z-index: 40;
+    }
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(39, 30, 86, 0.96), rgba(20, 15, 50, 0.98));
+      border: 1px solid rgba(132, 112, 214, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #cfc8f0;
+      padding: 9px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .nav-btn.active {
+      background: linear-gradient(180deg, #dcff6b 0%, #bdf23c 100%);
+      color: #14102b;
+      box-shadow: 0 4px 16px rgba(192, 242, 60, 0.35);
+    }
+    .sparkle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #a07cff, #5b2be8);
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cloud Sync Bar -->
+    <div class="sync-bar">
+      <div class="sync-row">
+        <div class="sync-status">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncStatusText">Cloud Sync: Connecting...</span>
+        </div>
+        <div class="sync-actions">
+          <button class="mini-btn" id="btnCopySyncLink">Copy Sync Link</button>
+          <button class="mini-btn" id="btnToggleSyncPanel">Room</button>
+        </div>
+      </div>
+      <div class="sync-panel hidden" id="syncPanel">
+        <input type="text" id="syncCodeInput" placeholder="Enter Sync Room Code" />
+        <button class="mini-btn" id="btnApplySyncCode">Save</button>
+      </div>
+    </div>
+
+    <!-- Milestone Header -->
+    <div class="milestone-header">
+      Syllabus done by <span>28 Feb</span>
+    </div>
+
+    <!-- VIEW 1: HOME DASHBOARD -->
+    <div id="view-home">
+      <div class="glass-card">
+        <div class="prep-row">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#312763" stroke-width="9"></circle>
+              <circle id="scoreRing" cx="50" cy="50" r="42" fill="none" stroke="#c8f846" stroke-width="9"
+                stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="big" id="prepScoreText">0</div>
+              <div class="small">/ 720</div>
+            </div>
+          </div>
+          <div class="prep-info">
+            <div class="prep-title">Prep score</div>
+            <div class="gain-pill">
+              <span>↑</span>
+              <span>+25 marks to gain this week</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label-row">
+          <span class="section-label">TIME REMAINING</span>
+          <span class="section-sub">NEET · 2 May (tentative)</span>
+        </div>
+        <div class="countdown-grid">
+          <div class="inner-card count-box">
+            <div class="num" id="cdDays">124</div>
+            <div class="unit">DAYS</div>
+          </div>
+          <div class="inner-card count-box">
+            <div class="num" id="cdHours">15</div>
+            <div class="unit">HOURS</div>
+          </div>
+          <div class="inner-card count-box">
+            <div class="num" id="cdMin">11</div>
+            <div class="unit">MIN</div>
+          </div>
+          <div class="inner-card count-box">
+            <div class="num" id="cdSec">21</div>
+            <div class="unit">SEC</div>
+          </div>
+        </div>
+
+        <div class="section-label-row">
+          <span class="section-label">PERFORMANCE</span>
+          <span class="section-sub" id="linkAllTests">All your tests</span>
+        </div>
+        <div class="perf-grid">
+          <div class="inner-card perf-card">
+            <div class="lbl">ACCURACY</div>
+            <div class="val val-amber" id="accuracyText">0%</div>
+          </div>
+          <div class="inner-card perf-card">
+            <div class="lbl">CHAPTERS DONE</div>
+            <div class="val">
+              <span id="chaptersDoneText">0</span>
+              <span class="val-muted">/ 82</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="purple-btn" id="btnAnalytics">
+          <span>📊</span> Detailed analytics
+        </button>
+      </div>
+
+      <!-- This Week Card -->
+      <div class="glass-card">
+        <div class="week-header">
+          <div class="week-title">📅 This week</div>
+          <div class="week-date" id="weekDateRange">28 Dec to 3 Jan</div>
+        </div>
+
+        <div class="filter-pills" id="weekFilterPills">
+          <button class="pill-btn active" data-filter="all">All</button>
+          <button class="pill-btn" data-filter="physics">Physics</button>
+          <button class="pill-btn" data-filter="chemistry">Chemistry</button>
+          <button class="pill-btn" data-filter="biology">Biology</button>
+        </div>
+
+        <div class="week-stats-grid">
+          <div class="inner-card w-stat">
+            <div class="n" style="color:var(--lime)" id="wCompleted">0</div>
+            <div class="t">Completed</div>
+          </div>
+          <div class="inner-card w-stat">
+            <div class="n" style="color:#a99cff" id="wInProgress">0</div>
+            <div class="t">In progress</div>
+          </div>
+          <div class="inner-card w-stat">
+            <div class="n" style="color:var(--amber)" id="wToImprove">0</div>
+            <div class="t">To improve</div>
+          </div>
+          <div class="inner-card w-stat">
+            <div class="n" style="color:#fff" id="wNotStarted">6</div>
+            <div class="t">Not started</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span>Chapters completed</span>
+            <strong id="weekProgressCount">0 / 6</strong>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" id="weekProgressBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="inner-card chapters-box">
+          <div class="chapters-box-head">
+            <span>Chapters this week</span>
+            <div style="display:flex;align-items:center;gap:7px">
+              <button class="edit-week-btn" id="btnOpenWeekEditor">✎ Edit Week</button>
+            </div>
+          </div>
+          <div id="weekChaptersList"></div>
+        </div>
+
+        <button class="purple-btn" id="btnSeeFullPlan">See complete plan</button>
+      </div>
+    </div>
+
+    <!-- VIEW 2: FULL SYLLABUS CHECKLIST -->
+    <div id="view-syllabus" class="hidden">
+      <div class="glass-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <div style="font-size:19px;font-weight:800">Full NEET Syllabus</div>
+            <div style="font-size:12px;color:var(--text-soft)">82 Chapters · Lecture, Notes, Aakash Module, UBD Qs, Mentorbox Qs</div>
+          </div>
+          <div style="background:rgba(200,248,70,0.15);border:1px solid rgba(200,248,70,0.45);color:var(--lime);padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:800" id="topChaptersBadge">
+            0 / 82 Done
+          </div>
+        </div>
+
+        <div class="subject-grid" id="subjectTabs"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <input type="text" id="syllabusSearch" class="search-input" placeholder="Search chapter..." />
+          <select id="syllabusStatusFilter" class="select-input">
+            <option value="all">All Statuses</option>
+            <option value="not_started">Not started</option>
+            <option value="in_progress">In progress</option>
+            <option value="to_improve">To improve</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="syllabusList"></div>
+    </div>
+
+    <!-- VIEW 3: DAILY PLANNER & TO-DO LIST -->
+    <div id="view-planner" class="hidden">
+      <div class="glass-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div>
+            <div style="font-size:19px;font-weight:800">NEET Daily Planner & To-Do</div>
+            <div style="font-size:12px;color:var(--text-soft)">Ticking a task syncs with syllabus & your other device</div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:var(--lime)" id="todoHeaderCount">0 / 4 Done</div>
+        </div>
+
+        <div class="bar-bg" style="margin-bottom:14px">
+          <div class="bar-fill" id="todoProgressBar" style="width:0%"></div>
+        </div>
+
+        <form id="todoForm" style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <select id="todoSubject" class="select-input"></select>
+            <select id="todoChapter" class="select-input"></select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <select id="todoResource" class="select-input"></select>
+            <input type="text" id="todoCustomTitle" class="text-input" placeholder="Custom note (optional)" />
+          </div>
+          <button type="submit" class="purple-btn" style="padding:11px">+ Add Daily Task</button>
+        </form>
+      </div>
+
+      <div id="todoList"></div>
+    </div>
+
+    <!-- VIEW 4: ANALYTICS & TEST LOGGER -->
+    <div id="view-analytics" class="hidden">
+      <div class="glass-card">
+        <div style="font-size:19px;font-weight:800;margin-bottom:12px">Detailed Analytics</div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
+          <div class="inner-card" style="padding:12px;text-align:center">
+            <div style="font-size:10px;color:var(--text-soft);font-weight:700">PREP SCORE</div>
+            <div style="font-size:19px;font-weight:800;color:var(--lime);margin-top:4px" id="anPrepScore">0/720</div>
+          </div>
+          <div class="inner-card" style="padding:12px;text-align:center">
+            <div style="font-size:10px;color:var(--text-soft);font-weight:700">ACCURACY</div>
+            <div style="font-size:19px;font-weight:800;color:var(--amber);margin-top:4px" id="anAccuracy">0%</div>
+          </div>
+          <div class="inner-card" style="padding:12px;text-align:center">
+            <div style="font-size:10px;color:var(--text-soft);font-weight:700">CHAPTERS</div>
+            <div style="font-size:19px;font-weight:800;margin-top:4px" id="anChapters">0/82</div>
+          </div>
+        </div>
+
+        <div style="font-size:12px;font-weight:800;color:var(--text-soft);text-transform:uppercase;margin-bottom:8px">
+          Subject-wise Completion
+        </div>
+        <div id="subjectBreakdown" style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px"></div>
+
+        <div style="font-size:12px;font-weight:800;color:var(--text-soft);text-transform:uppercase;margin-bottom:8px">
+          Resource Checklist Completion (out of 82 chapters)
+        </div>
+        <div id="resourceBreakdown" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px"></div>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:10px">Log Mock Test / Score</div>
+        <form id="testForm" style="display:flex;flex-direction:column;gap:8px">
+          <input type="text" id="testNameInput" class="text-input" placeholder="Test Name (e.g. Aakash FT-1)" required />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input type="number" id="testScoreInput" class="text-input" min="0" max="720" placeholder="Score (/720)" required />
+            <input type="number" id="testAccInput" class="text-input" min="0" max="100" placeholder="Accuracy % (optional)" />
+          </div>
+          <button type="submit" class="purple-btn" style="padding:11px">Save Test Result</button>
+        </form>
+        <div id="testsHistory" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MANUAL "EDIT THIS WEEK" CHAPTERS PICKER -->
+  <div id="weekEditorModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <div style="font-size:17px;font-weight:800">Edit This Week Chapters</div>
+            <div style="font-size:11.5px;color:var(--text-soft)" id="pickerSelectedCount">0 selected</div>
+          </div>
+          <button class="mini-btn" id="btnCloseWeekEditor">Done ✕</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px">
+          <input type="text" id="pickerSearch" class="search-input" placeholder="Search any chapter..." />
+          <select id="pickerSubjectFilter" class="select-input">
+            <option value="all">All Subjects (82)</option>
+            <option value="physics">Physics (28)</option>
+            <option value="physical_chem">Physical Chem (9)</option>
+            <option value="inorganic_chem">Inorganic Chem (6)</option>
+            <option value="organic_chem">Organic Chem (8)</option>
+            <option value="biology">Biology (31)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-body" id="pickerChapterList"></div>
+
+      <div class="modal-foot">
+        <button class="mini-btn" style="flex:1;padding:9px" id="btnResetWeekDefault">Reset Default 6</button>
+        <button class="mini-btn" style="flex:1;padding:9px;color:#ff9ab1;border-color:rgba(255,110,140,0.4)" id="btnClearWeek">Clear All</button>
+        <button class="purple-btn" style="flex:1.4;padding:9px;font-size:13px" id="btnDoneWeekEditor">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav-wrap">
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-tab="home">Home</button>
+      <button class="nav-btn" data-tab="syllabus">Syllabus</button>
+      <button class="nav-btn" data-tab="planner">To-Do</button>
+      <button class="nav-btn" data-tab="analytics">Stats</button>
+      <button class="sparkle-btn" id="btnSparkle" title="Daily Planner">✦</button>
+    </div>
+  </div>
+
+  <script>
+    const SUBJECTS = [
+      { id: 'physics', name: 'Physics', short: 'Physics', color: '#38bdf8' },
+      { id: 'physical_chem', name: 'Physical Chemistry', short: 'Physical', color: '#f59e0b' },
+      { id: 'inorganic_chem', name: 'Inorganic Chemistry', short: 'Inorganic', color: '#22c55e' },
+      { id: 'organic_chem', name: 'Organic Chemistry', short: 'Organic', color: '#ec4899' },
+      { id: 'biology', name: 'Biology', short: 'Biology', color: '#a855f7' }
+    ];
+
+    const RESOURCES = [
+      { id: 'lecture', label: 'Lecture' },
+      { id: 'notes', label: 'Notes' },
+      { id: 'aakash', label: 'Aakash Module' },
+      { id: 'ubd', label: 'UBD Qs' },
+      { id: 'mentorbox', label: 'Mentorbox Qs' }
+    ];
+
+    const CHAPTERS = [
+      { id: 'p1', subject: 'physics', name: 'Units and Measurements' },
+      { id: 'p2', subject: 'physics', name: 'Motion in a Straight Line' },
+      { id: 'p3', subject: 'physics', name: 'Motion in a Plane' },
+      { id: 'p4', subject: 'physics', name: 'Laws of Motion' },
+      { id: 'p5', subject: 'physics', name: 'Work, Energy and Power' },
+      { id: 'p6', subject: 'physics', name: 'System of Particles and Rotational Motion' },
+      { id: 'p7', subject: 'physics', name: 'Gravitation' },
+      { id: 'p8', subject: 'physics', name: 'Mechanical Properties of Solids' },
+      { id: 'p9', subject: 'physics', name: 'Mechanical Properties of Fluids' },
+      { id: 'p10', subject: 'physics', name: 'Thermal Properties of Matter' },
+      { id: 'p11', subject: 'physics', name: 'Thermodynamics (Physics)' },
+      { id: 'p12', subject: 'physics', name: 'Kinetic Theory of Gases' },
+      { id: 'p13', subject: 'physics', name: 'Oscillations' },
+      { id: 'p14', subject: 'physics', name: 'Waves' },
+      { id: 'p15', subject: 'physics', name: 'Electric Charges and Fields' },
+      { id: 'p16', subject: 'physics', name: 'Electrostatic Potential and Capacitance' },
+      { id: 'p17', subject: 'physics', name: 'Current Electricity' },
+      { id: 'p18', subject: 'physics', name: 'Moving Charges and Magnetism' },
+      { id: 'p19', subject: 'physics', name: 'Magnetism and Matter' },
+      { id: 'p20', subject: 'physics', name: 'Electromagnetic Induction' },
+      { id: 'p21', subject: 'physics', name: 'Alternating Current' },
+      { id: 'p22', subject: 'physics', name: 'Electromagnetic Waves' },
+      { id: 'p23', subject: 'physics', name: 'Ray Optics and Optical Instruments' },
+      { id: 'p24', subject: 'physics', name: 'Wave Optics' },
+      { id: 'p25', subject: 'physics', name: 'Dual Nature of Radiation and Matter' },
+      { id: 'p26', subject: 'physics', name: 'Atoms' },
+      { id: 'p27', subject: 'physics', name: 'Nuclei' },
+      { id: 'p28', subject: 'physics', name: 'Semiconductor Electronics' },
+
+      { id: 'pc1', subject: 'physical_chem', name: 'Some Basic Concepts of Chemistry' },
+      { id: 'pc2', subject: 'physical_chem', name: 'Structure of Atom' },
+      { id: 'pc3', subject: 'physical_chem', name: 'Chemical Bonding and Molecular Structure' },
+      { id: 'pc4', subject: 'physical_chem', name: 'Thermodynamics (Chemistry)' },
+      { id: 'pc5', subject: 'physical_chem', name: 'Equilibrium' },
+      { id: 'pc6', subject: 'physical_chem', name: 'Redox Reactions' },
+      { id: 'pc7', subject: 'physical_chem', name: 'Solutions' },
+      { id: 'pc8', subject: 'physical_chem', name: 'Electrochemistry' },
+      { id: 'pc9', subject: 'physical_chem', name: 'Chemical Kinetics' },
+
+      { id: 'ic1', subject: 'inorganic_chem', name: 'Classification of Elements and Periodicity' },
+      { id: 'ic2', subject: 'inorganic_chem', name: 'Hydrogen' },
+      { id: 'ic3', subject: 'inorganic_chem', name: 's-Block Elements' },
+      { id: 'ic4', subject: 'inorganic_chem', name: 'p-Block Elements' },
+      { id: 'ic5', subject: 'inorganic_chem', name: 'd- and f-Block Elements' },
+      { id: 'ic6', subject: 'inorganic_chem', name: 'Coordination Compounds' },
+
+      { id: 'oc1', subject: 'organic_chem', name: 'Organic Chemistry: Basic Principles & Techniques' },
+      { id: 'oc2', subject: 'organic_chem', name: 'Hydrocarbons' },
+      { id: 'oc3', subject: 'organic_chem', name: 'Haloalkanes and Haloarenes' },
+      { id: 'oc4', subject: 'organic_chem', name: 'Alcohols, Phenols and Ethers' },
+      { id: 'oc5', subject: 'organic_chem', name: 'Aldehydes, Ketones and Carboxylic Acids' },
+      { id: 'oc6', subject: 'organic_chem', name: 'Amines' },
+      { id: 'oc7', subject: 'organic_chem', name: 'Biomolecules (Organic)' },
+      { id: 'oc8', subject: 'organic_chem', name: 'Purification and Characterisation of Organic Compounds' },
+
+      { id: 'b1', subject: 'biology', name: 'The Living World' },
+      { id: 'b2', subject: 'biology', name: 'Biological Classification' },
+      { id: 'b3', subject: 'biology', name: 'Plant Kingdom' },
+      { id: 'b4', subject: 'biology', name: 'Animal Kingdom' },
+      { id: 'b5', subject: 'biology', name: 'Morphology of Flowering Plants' },
+      { id: 'b6', subject: 'biology', name: 'Anatomy of Flowering Plants' },
+      { id: 'b7', subject: 'biology', name: 'Structural Organisation in Animals' },
+      { id: 'b8', subject: 'biology', name: 'Cell: The Unit of Life' },
+      { id: 'b9', subject: 'biology', name: 'Biomolecules (Biology)' },
+      { id: 'b10', subject: 'biology', name: 'Cell Cycle and Cell Division' },
+      { id: 'b11', subject: 'biology', name: 'Photosynthesis in Higher Plants' },
+      { id: 'b12', subject: 'biology', name: 'Respiration in Plants' },
+      { id: 'b13', subject: 'biology', name: 'Plant Growth and Development' },
+      { id: 'b14', subject: 'biology', name: 'Breathing and Exchange of Gases' },
+      { id: 'b15', subject: 'biology', name: 'Body Fluids and Circulation' },
+      { id: 'b16', subject: 'biology', name: 'Excretory Products and Their Elimination' },
+      { id: 'b17', subject: 'biology', name: 'Locomotion and Movement' },
+      { id: 'b18', subject: 'biology', name: 'Neural Control and Coordination' },
+      { id: 'b19', subject: 'biology', name: 'Chemical Coordination and Integration' },
+      { id: 'b20', subject: 'biology', name: 'Sexual Reproduction in Flowering Plants' },
+      { id: 'b21', subject: 'biology', name: 'Human Reproduction' },
+      { id: 'b22', subject: 'biology', name: 'Reproductive Health' },
+      { id: 'b23', subject: 'biology', name: 'Principles of Inheritance and Variation' },
+      { id: 'b24', subject: 'biology', name: 'Molecular Basis of Inheritance' },
+      { id: 'b25', subject: 'biology', name: 'Evolution' },
+      { id: 'b26', subject: 'biology', name: 'Human Health and Disease' },
+      { id: 'b27', subject: 'biology', name: 'Microbes in Human Welfare' },
+      { id: 'b28', subject: 'biology', name: 'Biotechnology: Principles and Processes' },
+      { id: 'b29', subject: 'biology', name: 'Biotechnology and Its Applications' },
+      { id: 'b30', subject: 'biology', name: 'Organisms and Populations' },
+      { id: 'b31', subject: 'biology', name: 'Ecosystem & Biodiversity and Conservation' }
+    ];
+
+    const DEFAULT_WEEK_IDS = ['p1', 'pc1', 'p2', 'p3', 'pc2', 'p7'];
+
+    function createEmptyProgress() {
+      const obj = {};
+      CHAPTERS.forEach(c => {
+        obj[c.id] = { lecture: false, notes: false, aakash: false, ubd: false, mentorbox: false, weak: false };
+      });
+      return obj;
+    }
+
+    function createInitialState() {
+      return {
+        updatedAt: Date.now(),
+        prepScore: 0,
+        progress: createEmptyProgress(),
+        weekIds: [...DEFAULT_WEEK_IDS],
+        tests: [],
+        todos: [
+          { id: 't1', title: 'Units and Measurements — Lecture', subject: 'physics', chapterId: 'p1', resource: 'lecture', done: false },
+          { id: 't2', title: 'Some Basic Concepts of Chemistry — Aakash Module', subject: 'physical_chem', chapterId: 'pc1', resource: 'aakash', done: false },
+          { id: 't3', title: 'Motion in a Straight Line — UBD Qs', subject: 'physics', chapterId: 'p2', resource: 'ubd', done: false },
+          { id: 't4', title: 'Structure of Atom — Mentorbox Qs', subject: 'physical_chem', chapterId: 'pc2', resource: 'mentorbox', done: false }
+        ],
+        blobUrl: ''
+      };
+    }
+
+    function getInitialSyncCode() {
+      const hashMatch = window.location.hash.match(/sync=([A-Za-z0-9_-]+)/i);
+      const queryMatch = window.location.search.match(/sync=([A-Za-z0-9_-]+)/i);
+      if (hashMatch && hashMatch[1]) return hashMatch[1].toUpperCase();
+      if (queryMatch && queryMatch[1]) return queryMatch[1].toUpperCase();
+      try {
+        const saved = localStorage.getItem('neet_sync_code_v2');
+        if (saved) return saved;
+      } catch (e) {}
+      return 'NEET-SYNC-MAIN-2026';
+    }
+
+    const DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 9);
+    let syncCode = getInitialSyncCode();
+    let eventSource = null;
+
+    function safeLoadLocal() {
+      try {
+        const raw = localStorage.getItem('neet_state_v2');
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          progress: { ...base.progress, ...(parsed.progress || {}) }
+        };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    let state = safeLoadLocal();
+
+    CHAPTERS.forEach(c => {
+      if (!state.progress[c.id]) {
+        state.progress[c.id] = { lecture: false, notes: false, aakash: false, ubd: false, mentorbox: false, weak: false };
+      }
+    });
+
+    function setSyncIndicator(text, offline) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+      if (txt) txt.textContent = text;
+      if (dot) dot.classList.toggle('offline', !!offline);
+    }
+
+    function getNtfyTopic() {
+      return 'neet_planner_sync_v2_' + syncCode.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    }
+
+    async function pushToCloud() {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem('neet_state_v2', JSON.stringify(state));
+        localStorage.setItem('neet_sync_code_v2', syncCode);
+      } catch (e) {}
+
+      const topic = getNtfyTopic();
+
+      async function ensureBlobAndPut() {
+        try {
+          if (!state.blobUrl) {
+            const createRes = await fetch('https://jsonblob.com/api/jsonBlob', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ ...state, sender: DEVICE_ID })
+            });
+            const loc = createRes.headers.get('Location') || createRes.headers.get('location');
+            if (loc) {
+              state.blobUrl = loc;
+              try { localStorage.setItem('neet_state_v2', JSON.stringify(state)); } catch (e) {}
+            }
+          } else {
+            await fetch(state.blobUrl, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ ...state, sender: DEVICE_ID })
+            });
+          }
+        } catch (e) {}
+      }
+
+      await ensureBlobAndPut();
+
+      try {
+        const payload = JSON.stringify({
+          sender: DEVICE_ID,
+          updatedAt: state.updatedAt,
+          blobUrl: state.blobUrl || '',
+          state: {
+            prepScore: state.prepScore,
+            progress: state.progress,
+            weekIds: state.weekIds,
+            tests: state.tests,
+            todos: state.todos,
+            blobUrl: state.blobUrl || ''
+          }
+        });
+        await fetch('https://ntfy.sh/' + topic, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain', 'Cache': 'yes', 'Priority': '1' },
+          body: payload
+        });
+        setSyncIndicator('Cloud Synced (' + syncCode + ')', false);
+      } catch (e) {
+        setSyncIndicator('Saved Locally (Offline)', true);
+      }
+    }
+
+    function applyRemotePayload(data) {
+      if (!data || data.sender === DEVICE_ID) return;
+      const incoming = data.state || data;
+      const incomingTime = data.updatedAt || incoming.updatedAt || 0;
+      if (incomingTime && incomingTime < state.updatedAt && !data.force) return;
+
+      state.updatedAt = incomingTime || Date.now();
+      if (typeof incoming.prepScore === 'number') state.prepScore = incoming.prepScore;
+      if (incoming.progress) state.progress = { ...state.progress, ...incoming.progress };
+      if (Array.isArray(incoming.weekIds)) state.weekIds = incoming.weekIds;
+      if (Array.isArray(incoming.tests)) state.tests = incoming.tests;
+      if (Array.isArray(incoming.todos)) state.todos = incoming.todos;
+      if (incoming.blobUrl) state.blobUrl = incoming.blobUrl;
+      if (data.blobUrl && !state.blobUrl) state.blobUrl = data.blobUrl;
+
+      try {
+        localStorage.setItem('neet_state_v2', JSON.stringify(state));
+      } catch (e) {}
+
+      renderAllViews();
+      if (!document.getElementById('weekEditorModal').classList.contains('hidden')) {
+        renderWeekPickerList();
+      }
+    }
+
+    async function pullInitialCloudState() {
+      const topic = getNtfyTopic();
+      if (state.blobUrl) {
+        try {
+          const res = await fetch(state.blobUrl, { headers: { 'Accept': 'application/json' } });
+          if (res.ok) {
+            const cloudData = await res.json();
+            if (cloudData && cloudData.sender !== DEVICE_ID && cloudData.updatedAt >= state.updatedAt) {
+              applyRemotePayload(cloudData);
+            }
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const res = await fetch('https://ntfy.sh/' + topic + '/json?poll=1&since=all');
+        if (res.ok) {
+          const txt = await res.text();
+          const lines = txt.trim().split('\n').filter(Boolean);
+          for (const line of lines.reverse()) {
+            try {
+              const evt = JSON.parse(line);
+              if (evt.message) {
+                const parsed = JSON.parse(evt.message);
+                applyRemotePayload(parsed);
+                break;
+              }
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+
+      setSyncIndicator('Cloud Synced (' + syncCode + ')', false);
+    }
+
+    function connectRealtimeSync() {
+      if (eventSource) {
+        try { eventSource.close(); } catch (e) {}
+      }
+      const topic = getNtfyTopic();
+      try {
+        eventSource = new EventSource('https://ntfy.sh/' + topic + '/sse');
+        eventSource.onopen = () => setSyncIndicator('Cloud Synced (' + syncCode + ')', false);
+        eventSource.onmessage = (ev) => {
+          try {
+            const outer = JSON.parse(ev.data);
+            if (outer.event === 'message' && outer.message) {
+              applyRemotePayload(JSON.parse(outer.message));
+            }
+          } catch (e) {}
+        };
+        eventSource.onerror = () => setSyncIndicator('Reconnecting Cloud...', true);
+      } catch (e) {
+        setSyncIndicator('Local Mode', true);
+      }
+    }
+
+    function chapterPercent(chId) {
+      const p = state.progress[chId];
+      if (!p) return 0;
+      const done = RESOURCES.filter(r => p[r.id]).length;
+      return Math.round((done / RESOURCES.length) * 100);
+    }
+
+    function chapterStatus(chId) {
+      const p = state.progress[chId] || {};
+      const pct = chapterPercent(chId);
+      if (pct === 100) return 'completed';
+      if (pct === 0) return 'not_started';
+      if (p.weak) return 'to_improve';
+      return 'in_progress';
+    }
+
+    function getSubject(id) {
+      return SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
+    }
+
+    function getChapter(id) {
+      return CHAPTERS.find(c => c.id === id);
+    }
+
+    function getWeekDateRange() {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToMon = day === 0 ? -6 : 1 - day;
+      const mon = new Date(now);
+      mon.setDate(now.getDate() + diffToMon);
+      const sun = new Date(mon);
+      sun.setDate(mon.getDate() + 6);
+      const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      return fmt(mon) + ' to ' + fmt(sun);
+    }
+
+    let ui = {
+      tab: 'home',
+      weekFilter: 'all',
+      syllabusSubject: 'physics',
+      syllabusStatus: 'all',
+      syllabusSearch: '',
+      pickerSearch: '',
+      pickerSubject: 'all'
+    };
+
+    function updateCountdown() {
+      const now = new Date();
+      let target = new Date(now.getFullYear(), 4, 2, 9, 0, 0);
+      if (target < now) target = new Date(now.getFullYear() + 1, 4, 2, 9, 0, 0);
+
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cdDays').textContent = String(d).padStart(3, '0');
+      document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cdMin').textContent = String(m).padStart(2, '0');
+      document.getElementById('cdSec').textContent = String(s).padStart(2, '0');
+    }
+
+    function renderHome() {
+      const doneChapters = CHAPTERS.filter(c => chapterPercent(c.id) === 100).length;
+
+      document.getElementById('prepScoreText').textContent = state.prepScore;
+      const circ = 2 * Math.PI * 42;
+      const offset = circ - Math.min(1, state.prepScore / 720) * circ;
+      document.getElementById('scoreRing').setAttribute('stroke-dashoffset', offset.toFixed(2));
+
+      let acc = 0;
+      if (state.tests.length > 0) {
+        acc = Math.round(state.tests.reduce((a, b) => a + Number(b.accuracy || 0), 0) / state.tests.length);
+      }
+      document.getElementById('accuracyText').textContent = acc + '%';
+      document.getElementById('chaptersDoneText').textContent = doneChapters;
+      document.getElementById('weekDateRange').textContent = getWeekDateRange();
+
+      const weekChaps = state.weekIds.map(id => getChapter(id)).filter(Boolean);
+      const filtered = weekChaps.filter(ch => {
+        if (ui.weekFilter === 'all') return true;
+        if (ui.weekFilter === 'chemistry') return ch.subject.includes('chem');
+        return ch.subject === ui.weekFilter;
+      });
+
+      let completed = 0, inProg = 0, toImp = 0, notStart = 0;
+      filtered.forEach(ch => {
+        const st = chapterStatus(ch.id);
+        if (st === 'completed') completed++;
+        else if (st === 'in_progress') inProg++;
+        else if (st === 'to_improve') toImp++;
+        else notStart++;
+      });
+
+      document.getElementById('wCompleted').textContent = completed;
+      document.getElementById('wInProgress').textContent = inProg;
+      document.getElementById('wToImprove').textContent = toImp;
+      document.getElementById('wNotStarted').textContent = notStart;
+
+      document.getElementById('weekProgressCount').textContent = completed + ' / ' + filtered.length;
+      const pct = filtered.length ? Math.round((completed / filtered.length) * 100) : 0;
+      document.getElementById('weekProgressBar').style.width = pct + '%';
+
+      const listEl = document.getElementById('weekChaptersList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:18px 14px;text-align:center;color:var(--text-soft);font-size:12.5px">
+          No chapters selected for this week/filter.<br/>
+          <button id="emptyEditWeekBtn" style="margin-top:8px;padding:6px 12px;border-radius:999px;background:var(--lime);color:#14102b;border:none;font-weight:800;font-size:11.5px;cursor:pointer">+ Select Chapters</button>
+        </div>`;
+        const emptyBtn = document.getElementById('emptyEditWeekBtn');
+        if (emptyBtn) emptyBtn.addEventListener('click', openWeekEditor);
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ch => {
+        const sub = getSubject(ch.subject);
+        const pctDone = chapterPercent(ch.id);
+        const st = chapterStatus(ch.id);
+        const label =
+          st === 'completed' ? 'Completed' :
+          st === 'to_improve' ? 'To improve' :
+          st === 'in_progress' ? 'In progress' : 'Not started';
+        const labelColor = st === 'completed' ? 'var(--lime)' : st === 'to_improve' ? 'var(--amber)' : '#d7cffb';
+
+        return `
+          <div class="week-ch-item">
+            <div class="week-ch-main" data-jump-subject="${ch.subject}">
+              <span class="subject-dot" style="background:${sub.color}"></span>
+              <div>
+                <div class="week-ch-name">${ch.name}</div>
+                <div class="week-ch-sub">${sub.short} · ${pctDone}% done</div>
+              </div>
+            </div>
+            <div class="week-ch-right">
+              <div class="week-ch-status" style="color:${labelColor}">${label}</div>
+              <button class="week-remove-btn" data-remove-week="${ch.id}" title="Remove from this week">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-jump-subject]').forEach(el => {
+        el.addEventListener('click', () => {
+          ui.syllabusSubject = el.dataset.jumpSubject;
+          switchTab('syllabus');
+        });
+      });
+
+      listEl.querySelectorAll('[data-remove-week]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const chId = btn.dataset.removeWeek;
+          state.weekIds = state.weekIds.filter(id => id !== chId);
+          renderHome();
+          renderSyllabus();
+          pushToCloud();
+        });
+      });
+    }
+
+    function openWeekEditor() {
+      document.getElementById('weekEditorModal').classList.remove('hidden');
+      ui.pickerSearch = '';
+      ui.pickerSubject = 'all';
+      document.getElementById('pickerSearch').value = '';
+      document.getElementById('pickerSubjectFilter').value = 'all';
+      renderWeekPickerList();
+    }
+
+    function closeWeekEditor() {
+      document.getElementById('weekEditorModal').classList.add('hidden');
+    }
+
+    function renderWeekPickerList() {
+      document.getElementById('pickerSelectedCount').textContent =
+        state.weekIds.length + ' chapter' + (state.weekIds.length === 1 ? '' : 's') + ' selected';
+
+      const listEl = document.getElementById('pickerChapterList');
+      const q = ui.pickerSearch.trim().toLowerCase();
+
+      const filtered = CHAPTERS.filter(ch => {
+        if (ui.pickerSubject !== 'all' && ch.subject !== ui.pickerSubject) return false;
+        if (q && !ch.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-soft);font-size:12.5px">No chapters found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ch => {
+        const sub = getSubject(ch.subject);
+        const selected = state.weekIds.includes(ch.id);
+        const pct = chapterPercent(ch.id);
+
+        return `
+          <div class="picker-row ${selected ? 'selected' : ''}">
+            <div style="display:flex;align-items:flex-start;gap:8px;min-width:0">
+              <span class="subject-dot" style="background:${sub.color};margin-top:5px"></span>
+              <div style="min-width:0">
+                <div style="font-size:13px;font-weight:800;line-height:1.25">${ch.name}</div>
+                <div style="font-size:10.5px;color:var(--text-soft);margin-top:2px">${sub.name} · ${pct}% done</div>
+              </div>
+            </div>
+            <button class="picker-toggle" data-pick-ch="${ch.id}">
+              ${selected ? '✓ Added' : '+ Select'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-pick-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pickCh;
+          if (state.weekIds.includes(id)) {
+            state.weekIds = state.weekIds.filter(x => x !== id);
+          } else {
+            state.weekIds.push(id);
+          }
+          renderWeekPickerList();
+          renderHome();
+          renderSyllabus();
+          pushToCloud();
+        });
+      });
+    }
+
+    function renderSyllabus() {
+      const totalDone = CHAPTERS.filter(c => chapterPercent(c.id) === 100).length;
+      document.getElementById('topChaptersBadge').textContent = totalDone + ' / ' + CHAPTERS.length + ' Done';
+
+      const tabsEl = document.getElementById('subjectTabs');
+      tabsEl.innerHTML = SUBJECTS.map(sub => {
+        const list = CHAPTERS.filter(c => c.subject === sub.id);
+        const done = list.filter(c => chapterPercent(c.id) === 100).length;
+        const active = ui.syllabusSubject === sub.id ? 'active' : '';
+        return `
+          <button class="sub-tab ${active}" data-sub="${sub.id}">
+            <div class="s-name"><span class="subject-dot" style="background:${sub.color};margin-top:0"></span>${sub.name}</div>
+            <div class="s-count">${done} / ${list.length} chapters done</div>
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('.sub-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.syllabusSubject = btn.dataset.sub;
+          renderSyllabus();
+        });
+      });
+
+      const listEl = document.getElementById('syllabusList');
+      const q = ui.syllabusSearch.trim().toLowerCase();
+      const subChaps = CHAPTERS.filter(c => c.subject === ui.syllabusSubject)
+        .filter(c => !q || c.name.toLowerCase().includes(q))
+        .filter(c => ui.syllabusStatus === 'all' || chapterStatus(c.id) === ui.syllabusStatus);
+
+      if (subChaps.length === 0) {
+        listEl.innerHTML = `<div class="glass-card" style="text-align:center;color:var(--text-soft);font-size:13px">No chapters match your filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = subChaps.map((ch, idx) => {
+        const p = state.progress[ch.id] || {};
+        const pct = chapterPercent(ch.id);
+        const pinned = state.weekIds.includes(ch.id);
+        const weak = !!p.weak;
+
+        const checksHtml = RESOURCES.map(r => {
+          const checked = !!p[r.id];
+          return `
+            <button class="chk-btn ${checked ? 'checked' : ''}" data-ch="${ch.id}" data-res="${r.id}">
+              <span class="chk-box">${checked ? '✓' : ''}</span>
+              <span>${r.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="inner-card chapter-card">
+            <div class="chapter-card-top">
+              <div>
+                <div class="chapter-title">#${idx + 1} · ${ch.name}</div>
+                <div class="chapter-meta">Progress: ${pct}% · ${
+                  pct === 100 ? 'Completed' : weak ? 'Marked To Improve' : pct > 0 ? 'In Progress' : 'Not Started'
+                }</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0">
+                <button class="tag-btn ${weak ? 'active-amber' : ''}" data-weak="${ch.id}">⚑ Improve</button>
+                <button class="tag-btn ${pinned ? 'active-lime' : ''}" data-pin="${ch.id}">${pinned ? '★ This Week' : '+ This Week'}</button>
+              </div>
+            </div>
+            <div class="check-grid">${checksHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.chk-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chId = btn.dataset.ch;
+          const resId = btn.dataset.res;
+          state.progress[chId][resId] = !state.progress[chId][resId];
+          if (state.progress[chId][resId]) state.progress[chId].weak = false;
+          renderSyllabus();
+          renderHome();
+          pushToCloud();
+        });
+      });
+
+      listEl.querySelectorAll('[data-weak]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chId = btn.dataset.weak;
+          state.progress[chId].weak = !state.progress[chId].weak;
+          renderSyllabus();
+          renderHome();
+          pushToCloud();
+        });
+      });
+
+      listEl.querySelectorAll('[data-pin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chId = btn.dataset.pin;
+          if (state.weekIds.includes(chId)) {
+            state.weekIds = state.weekIds.filter(id => id !== chId);
+          } else {
+            state.weekIds.push(chId);
+          }
+          renderSyllabus();
+          renderHome();
+          pushToCloud();
+        });
+      });
+    }
+
+    function populateTodoSelectors() {
+      const subSel = document.getElementById('todoSubject');
+      const resSel = document.getElementById('todoResource');
+
+      if (subSel.options.length === 0) {
+        SUBJECTS.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name;
+          subSel.appendChild(opt);
+        });
+        RESOURCES.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = r.label;
+          resSel.appendChild(opt);
+        });
+        subSel.addEventListener('change', () => fillChaptersForSubject(subSel.value));
+      }
+      fillChaptersForSubject(subSel.value);
+    }
+
+    function fillChaptersForSubject(subId) {
+      const chSel = document.getElementById('todoChapter');
+      chSel.innerHTML = '';
+      CHAPTERS.filter(c => c.subject === subId).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        chSel.appendChild(opt);
+      });
+    }
+
+    function renderPlanner() {
+      populateTodoSelectors();
+      const doneCount = state.todos.filter(t => t.done).length;
+      document.getElementById('todoHeaderCount').textContent = doneCount + ' / ' + state.todos.length + ' Done';
+      const pct = state.todos.length ? Math.round((doneCount / state.todos.length) * 100) : 0;
+      document.getElementById('todoProgressBar').style.width = pct + '%';
+
+      const listEl = document.getElementById('todoList');
+      if (state.todos.length === 0) {
+        listEl.innerHTML = `<div class="glass-card" style="text-align:center;color:var(--text-soft);font-size:13px">No tasks yet. Add your first daily NEET task above!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.todos.map(t => {
+        const sub = getSubject(t.subject);
+        const ch = getChapter(t.chapterId);
+        const res = RESOURCES.find(r => r.id === t.resource);
+        return `
+          <div class="inner-card todo-item ${t.done ? 'done' : ''}">
+            <div class="todo-left" data-toggle-todo="${t.id}">
+              <span class="chk-box" style="${t.done ? 'background:var(--lime);border-color:var(--lime);color:#120d2b' : ''}">${t.done ? '✓' : ''}</span>
+              <div>
+                <div class="todo-title">${t.title}</div>
+                <div class="todo-meta">${sub.name}${res ? ' · ' + res.label : ''}${ch ? ' · ' + ch.name : ''}</div>
+              </div>
+            </div>
+            <button class="tag-btn" data-del-todo="${t.id}" style="color:#ff8ea8">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle-todo]').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.toggleTodo;
+          const todo = state.todos.find(x => x.id === id);
+          if (!todo) return;
+          todo.done = !todo.done;
+          if (todo.done && todo.chapterId && todo.resource) {
+            state.progress[todo.chapterId][todo.resource] = true;
+          }
+          renderPlanner();
+          renderHome();
+          pushToCloud();
+        });
+      });
+
+      listEl.querySelectorAll('[data-del-todo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.todos = state.todos.filter(x => x.id !== btn.dataset.delTodo);
+          renderPlanner();
+          pushToCloud();
+        });
+      });
+    }
+
+    function renderAnalytics() {
+      const doneChapters = CHAPTERS.filter(c => chapterPercent(c.id) === 100).length;
+      let acc = 0;
+      if (state.tests.length > 0) {
+        acc = Math.round(state.tests.reduce((a, b) => a + Number(b.accuracy || 0), 0) / state.tests.length);
+      }
+
+      document.getElementById('anPrepScore').textContent = state.prepScore + '/720';
+      document.getElementById('anAccuracy').textContent = acc + '%';
+      document.getElementById('anChapters').textContent = doneChapters + '/' + CHAPTERS.length;
+
+      document.getElementById('subjectBreakdown').innerHTML = SUBJECTS.map(sub => {
+        const list = CHAPTERS.filter(c => c.subject === sub.id);
+        const done = list.filter(c => chapterPercent(c.id) === 100).length;
+        const pct = Math.round((done / list.length) * 100);
+        return `
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <strong>${sub.name}</strong>
+              <span style="color:var(--text-soft)">${done}/${list.length} (${pct}%)</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${pct}%;background:${sub.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('resourceBreakdown').innerHTML = RESOURCES.map(res => {
+        const done = CHAPTERS.filter(c => state.progress[c.id] && state.progress[c.id][res.id]).length;
+        const pct = Math.round((done / CHAPTERS.length) * 100);
+        return `
+          <div class="inner-card" style="padding:10px 6px;text-align:center">
+            <div style="font-size:10.5px;color:var(--text-soft);font-weight:700">${res.label}</div>
+            <div style="font-size:15px;font-weight:800;margin-top:4px">${done}/${CHAPTERS.length}</div>
+            <div style="font-size:10px;color:var(--lime);font-weight:700">${pct}%</div>
+          </div>
+        `;
+      }).join('');
+
+      const histEl = document.getElementById('testsHistory');
+      if (state.tests.length === 0) {
+        histEl.innerHTML = `<div style="font-size:12px;color:var(--text-soft);text-align:center">No tests logged yet.</div>`;
+      } else {
+        histEl.innerHTML = state.tests.map(t => `
+          <div class="inner-card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px">
+            <div>
+              <strong>${t.name}</strong>
+              <div style="font-size:11px;color:var(--text-soft)">${t.date}</div>
+            </div>
+            <div style="text-align:right;font-weight:800">
+              <span style="color:var(--lime)">${t.score}/720</span>
+              <span style="color:var(--amber);margin-left:8px">${t.accuracy}%</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAllViews() {
+      renderHome();
+      renderSyllabus();
+      renderPlanner();
+      renderAnalytics();
+    }
+
+    function switchTab(tab) {
+      ui.tab = tab;
+      ['home', 'syllabus', 'planner', 'analytics'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'home') renderHome();
+      if (tab === 'syllabus') renderSyllabus();
+      if (tab === 'planner') renderPlanner();
+      if (tab === 'analytics') renderAnalytics();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('btnSparkle').addEventListener('click', () => switchTab('planner'));
+    document.getElementById('btnAnalytics').addEventListener('click', () => switchTab('analytics'));
+    document.getElementById('linkAllTests').addEventListener('click', () => switchTab('analytics'));
+    document.getElementById('btnSeeFullPlan').addEventListener('click', () => switchTab('syllabus'));
+
+    document.getElementById('btnOpenWeekEditor').addEventListener('click', openWeekEditor);
+    document.getElementById('btnCloseWeekEditor').addEventListener('click', closeWeekEditor);
+    document.getElementById('btnDoneWeekEditor').addEventListener('click', closeWeekEditor);
+    document.getElementById('weekEditorModal').addEventListener('click', (e) => {
+      if (e.target.id === 'weekEditorModal') closeWeekEditor();
+    });
+
+    document.getElementById('pickerSearch').addEventListener('input', (e) => {
+      ui.pickerSearch = e.target.value;
+      renderWeekPickerList();
+    });
+    document.getElementById('pickerSubjectFilter').addEventListener('change', (e) => {
+      ui.pickerSubject = e.target.value;
+      renderWeekPickerList();
+    });
+    document.getElementById('btnResetWeekDefault').addEventListener('click', () => {
+      state.weekIds = [...DEFAULT_WEEK_IDS];
+      renderWeekPickerList();
+      renderHome();
+      renderSyllabus();
+      pushToCloud();
+    });
+    document.getElementById('btnClearWeek').addEventListener('click', () => {
+      state.weekIds = [];
+      renderWeekPickerList();
+      renderHome();
+      renderSyllabus();
+      pushToCloud();
+    });
+
+    document.querySelectorAll('#weekFilterPills .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.weekFilter = btn.dataset.filter;
+        document.querySelectorAll('#weekFilterPills .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderHome();
+      });
+    });
+
+    document.getElementById('syllabusSearch').addEventListener('input', e => {
+      ui.syllabusSearch = e.target.value;
+      renderSyllabus();
+    });
+    document.getElementById('syllabusStatusFilter').addEventListener('change', e => {
+      ui.syllabusStatus = e.target.value;
+      renderSyllabus();
+    });
+
+    document.getElementById('todoForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const sub = document.getElementById('todoSubject').value;
+      const chId = document.getElementById('todoChapter').value;
+      const resId = document.getElementById('todoResource').value;
+      const custom = document.getElementById('todoCustomTitle').value.trim();
+      const ch = getChapter(chId);
+      const res = RESOURCES.find(r => r.id === resId);
+      const title = custom || ((ch ? ch.name : 'Study') + ' — ' + (res ? res.label : ''));
+
+      state.todos.unshift({
+        id: 't_' + Date.now(),
+        title,
+        subject: sub,
+        chapterId: chId,
+        resource: resId,
+        done: false
+      });
+      document.getElementById('todoCustomTitle').value = '';
+      renderPlanner();
+      pushToCloud();
+    });
+
+    document.getElementById('testForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('testNameInput').value.trim();
+      const score = Math.min(720, Math.max(0, Number(document.getElementById('testScoreInput').value) || 0));
+      const rawAcc = document.getElementById('testAccInput').value;
+      const acc = rawAcc ? Math.min(100, Math.max(0, Number(rawAcc))) : Math.round((score / 720) * 100);
+
+      state.tests.unshift({
+        id: 'test_' + Date.now(),
+        name,
+        score,
+        accuracy: acc,
+        date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+      });
+      state.prepScore = Math.max(state.prepScore, score);
+      document.getElementById('testNameInput').value = '';
+      document.getElementById('testScoreInput').value = '';
+      document.getElementById('testAccInput').value = '';
+      renderAnalytics();
+      renderHome();
+      pushToCloud();
+    });
+
+    document.getElementById('btnToggleSyncPanel').addEventListener('click', () => {
+      const panel = document.getElementById('syncPanel');
+      panel.classList.toggle('hidden');
+      document.getElementById('syncCodeInput').value = syncCode;
+    });
+
+    document.getElementById('btnApplySyncCode').addEventListener('click', () => {
+      const val = document.getElementById('syncCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (!val) return;
+      syncCode = val;
+      try { localStorage.setItem('neet_sync_code_v2', syncCode); } catch (e) {}
+      document.getElementById('syncPanel').classList.add('hidden');
+      setSyncIndicator('Cloud Synced (' + syncCode + ')', false);
+      connectRealtimeSync();
+      pullInitialCloudState();
+    });
+
+    document.getElementById('btnCopySyncLink').addEventListener('click', () => {
+      const base = window.location.origin + window.location.pathname;
+      const link = base + '#sync=' + encodeURIComponent(syncCode);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          alert('Sync Link copied!\nOpen this exact link on your laptop:\n' + link);
+        }).catch(() => prompt('Copy this Sync Link to your laptop:', link));
+      } else {
+        prompt('Copy this Sync Link to your laptop:', link);
+      }
+    });
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    renderAllViews();
+    connectRealtimeSync();
+    pullInitialCloudState();
+  </script>
+</body>
+</html>
